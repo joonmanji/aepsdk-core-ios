@@ -21,7 +21,7 @@ final class MobileCoreInitializer {
     private let initialized = AtomicCounter()
 
     // Function to return list of classes; see `ClassFinder`
-    private let classFinder: (Protocol) -> [AnyClass]
+    // private let classFinder: (Protocol) -> [AnyClass]
 
     // Filter function to exclude Extensions from the final list passed to `MobileCore.registerExtensions`.
     // EventHub automatically registers Configuration and the Placeholder extensions, filter them out from list to prevent duplicate registration warnings.
@@ -35,8 +35,7 @@ final class MobileCoreInitializer {
             .contains(true)
     }
 
-    init(classFinder: @escaping (Protocol) -> [AnyClass] = ClassFinder.classes(conformToProtocol:)) {
-        self.classFinder = classFinder
+    init() {
     }
 
     @available(iOSApplicationExtension, unavailable)
@@ -70,12 +69,13 @@ final class MobileCoreInitializer {
                 Log.trace(label: self.LOG_TAG, "initialize - automatic lifecycle tracking disabled.")
             }
 
-            let classList = self.classFinder(Extension.self)
-            let filteredClassList = classList.filter(extensionClassFilter).compactMap { $0 as? NSObject.Type }
+            completion?()
+            // let classList = self.classFinder(Extension.self)
+            // let filteredClassList = classList.filter(extensionClassFilter).compactMap { $0 as? NSObject.Type }
 
-            MobileCore.registerExtensions(filteredClassList) {
-                completion?()
-            }
+            // MobileCore.registerExtensions(filteredClassList) {
+            //     completion?()
+            // }
         }
     }
 
@@ -83,12 +83,12 @@ final class MobileCoreInitializer {
     @available(tvOSApplicationExtension, unavailable)
     private func setupLifecycle(additionalContextData: [String: Any]? = nil) {
         var usingSceneDelegate = false
-        if #available(iOS 13.0, tvOS 13.0, *) {
-            let sceneDelegateClasses = self.classFinder(UIWindowSceneDelegate.self)
-            if !sceneDelegateClasses.isEmpty {
-                usingSceneDelegate = true
-            }
-        }
+        // if #available(iOS 13.0, tvOS 13.0, *) {
+        //     let sceneDelegateClasses = self.classFinder(UIWindowSceneDelegate.self)
+        //     if !sceneDelegateClasses.isEmpty {
+        //         usingSceneDelegate = true
+        //     }
+        // }
 
         Log.trace(label: self.LOG_TAG, "initialize - automatic lifecycle tracking enabled for \(usingSceneDelegate ? "UIScene" : "UIApplication").")
 

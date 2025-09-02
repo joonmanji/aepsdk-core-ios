@@ -15,21 +15,9 @@ import Foundation
 struct ClassFinder {
     
     static func classConformsToProtocol(_ cls: AnyClass?, `protocol`: Protocol) -> Bool {
-        guard let cls = cls else { return false }
-        
         var currentClass: AnyClass? = cls
         while let someClass = currentClass {
-            // Verify class has valid metadata before calling runtime functions
-            guard NSStringFromClass(someClass) != nil else {
-                return false
-            }
-            
-            // Wrap in autoreleasepool to prevent memory issues
-            let conforms = autoreleasepool { () -> Bool in
-                return class_conformsToProtocol(someClass, `protocol`)
-            }
-            
-            if conforms { return true }
+            if class_conformsToProtocol(someClass, `protocol`) { return true }
             currentClass = class_getSuperclass(someClass)
         }
         return false
@@ -43,16 +31,7 @@ struct ClassFinder {
         guard classCount > 0 else { return [] }
         
         let classes = UnsafeBufferPointer(start: classList, count: Int(classCount))
-        // Filter safely, skipping classes with invalid metadata
-        let filteredClasses = classes.compactMap { cls -> AnyClass? in
-            // Skip if class metadata is not accessible
-            guard NSStringFromClass(cls) != nil else { return nil }
-            
-            let conforms = autoreleasepool { () -> Bool in
-                return classConformsToProtocol(cls, protocol: `protocol`)
-            }
-            return conforms ? cls : nil
-        }
+        let filteredClasses = classes.filter { classConformsToProtocol($0, protocol: `protocol`) }        
         return filteredClasses
     }
 }
